@@ -17,7 +17,6 @@ load_dotenv()
 TZ = ZoneInfo("Asia/Dhaka")
 MOVIE_NAME = os.getenv("MOVIE_NAME", "Avengers: Doomsday")
 MOVIE_URL = "https://starcineplex.com/movies/avengers-doomsday"
-
 STATE_FILE = "monitor_state.json"
 
 SENDER = os.getenv("SENDER_EMAIL", "")
@@ -86,6 +85,17 @@ def send_email(subject, body):
         return False
 
 
+def blocked_result():
+    return {
+        "status": "BLOCKED",
+        "locations": [],
+        "message": (
+            "Website security challenge detected. "
+            "Availability could not be checked."
+        )
+    }
+
+
 def inspect_movie_page():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -101,33 +111,44 @@ def inspect_movie_page():
 
             title = page.title()
             final_url = page.url
-            text = page.locator("body").inner_text()
 
-            if "avengers" not in title.casefold():
-                raise RuntimeError(
-                    f"Unexpected page title: {title}"
-                )
-
-            if "avengers-doomsday" not in final_url.casefold():
-                raise RuntimeError(
-                    f"Unexpected page URL: {final_url}"
-                )
+            try:
+                text = page.locator("body").inner_text(timeout=10000)
+            except Exception:
+                text = ""
 
             lower = text.casefold()
+            lower_title = title.casefold()
+            lower_url = final_url.casefold()
 
             blocked_phrases = [
                 "verify you are human",
                 "access denied",
                 "captcha",
                 "too many requests",
+                "checking your browser",
+                "enable javascript and cookies",
+                "attention required",
+                "cloudflare",
             ]
 
-            if any(x in lower for x in blocked_phrases):
-                return {
-                    "status": "BLOCKED",
-                    "locations": [],
-                    "message": "Website access was restricted."
-                }
+            if (
+                "just a moment" in lower_title
+                or "attention required" in lower_title
+                or "/cdn-cgi/" in lower_url
+                or any(x in lower for x in blocked_phrases)
+            ):
+                return blocked_result()
+
+            if "avengers" not in lower_title:
+                raise RuntimeError(
+                    f"Unexpected page title: {title}"
+                )
+
+            if "avengers-doomsday" not in lower_url:
+                raise RuntimeError(
+                    f"Unexpected page URL: {final_url}"
+                )
 
             closed_phrases = [
                 "bookings open closer to release",
@@ -197,13 +218,18 @@ def inspect_movie_page():
                 return {
                     "status": "NO_CONFIRMED_SHOWTIMES",
                     "locations": [],
-                    "message": "Booking text found, but branch showtimes were not confirmed."
+                    "message": (
+                        "Booking text found, but branch showtimes "
+                        "were not confirmed."
+                    )
                 }
 
             return {
                 "status": "BOOKING_OPEN",
                 "locations": locations,
-                "message": "Booking action and branch showtimes detected."
+                "message": (
+                    "Booking action and branch showtimes detected."
+                )
             }
 
         finally:
