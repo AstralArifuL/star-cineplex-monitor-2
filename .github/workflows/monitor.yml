@@ -1,49 +1,4 @@
 
-name: Star Cineplex Cloud Monitor
-on:
-  schedule:
-    - cron: "*/30 * * * *"
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: star-cineplex-cloud-monitor
-  cancel-in-progress: false
-
-jobs:
-  monitor:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Setup Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          python -m playwright install --with-deps chromium
-
-      - name: Run movie monitor
-        env:
-          MOVIE_NAME: ${{ secrets.MOVIE_NAME }}
-          CHECK_INTERVAL_MINUTES: "30"
-          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
-          RECEIVER_EMAILS: ${{ secrets.RECEIVER_EMAILS }}
-সমস্যাটা পরিষ্কার: run: | লাইনটি ভুল করে GMAIL_APP_PASSWORD-এর ভেতরে চলে গেছে। তাই YAML error হচ্ছে।
-
-এবার পুরো ফাইলটি একবারে ঠিক করি।
-1. এই লিংকে যাও: monitor.yml সম্পাদনা
-2. ফাইলের সব লেখা মুছে দাও।
-3. নিচের সম্পূর্ণ কোডটি পেস্ট করো:
 
 name: Star Cineplex Cloud Monitor
 
@@ -90,6 +45,6 @@ jobs:
           echo "=== COMMIT ==="
           git rev-parse --short HEAD
           echo "=== MONITOR FILE CHECK ==="
-          grep -nE "def blocked_result|just a moment" monitor_once.py
+          grep -nE 'def blocked_result|just a moment' monitor_once.py
           echo "=== RUN MONITOR ==="
           python monitor_once.py
