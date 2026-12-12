@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Cineplex Monitor</title>
+<meta name="description" content="Live ticket availability monitor for Avengers: Doomsday at Star Cineplex Bangladesh.">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --bg2: #0f1420;
+    --card: #141a28;
+    --inner: #0c101a;
+    --border: #232b3e;
+    --text: #eef1f7;
+    --muted: #8f9ab0;
+    --accent: #5b8cff;
+    --green: #2ecc71;
+    --amber: #f5a524;
+    --red: #ef4b5f;
+    --grey: #7c8799;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.55;
+    background:
+      radial-gradient(900px 420px at 15% -10%, rgba(91,140,255,.18), transparent 60%),
+      radial-gradient(700px 380px at 95% 0%, rgba(239,75,95,.12), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* top bar */
+  nav { display:flex; align-items:center; justify-content:space-between; padding:22px 0; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.2px; }
+  .logo {
+    width:34px; height:34px; border-radius:9px;
+    background: linear-gradient(135deg, var(--accent), #8a5bff);
+    display:grid; place-items:center; font-size:18px;
+  }
+  .live { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.85rem; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(46,204,113,.6); animation:pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow:0 0 0 8px rgba(46,204,113,0); } 100% { box-shadow:0 0 0 0 rgba(46,204,113,0); } }
+
+  /* hero */
+  .hero {
+    background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01));
+    border:1px solid var(--border); border-radius:18px;
+    padding:30px; margin-top:6px;
+    display:grid; grid-template-columns: 1fr auto; gap:24px; align-items:center;
+  }
+  .eyebrow { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:1.6px; margin:0 0 8px; }
+  h1 { margin:0 0 6px; font-size:clamp(1.6rem, 4vw, 2.3rem); line-height:1.15; }
+  .sub { color:var(--muted); margin:0; }
+  .status-box { text-align:center; min-width:200px; }
+  .pill {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:9px 16px; border-radius:999px; font-weight:700; font-size:.9rem;
+    border:1px solid currentColor; background: rgba(255,255,255,.04);
+  }
+  .pill::before { content:""; width:9px; height:9px; border-radius:50%; background:currentColor; }
+  .s-open { color:var(--green); } .s-closed { color:var(--amber); }
+  .s-bad { color:var(--red); } .s-none { color:var(--grey); }
+  .ago { color:var(--muted); font-size:.85rem; margin-top:10px; }
+  .msg { color:var(--muted); font-size:.9rem; margin-top:4px; }
+
+  /* stats */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:14px; margin-top:16px; }
+  .stat { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }
+  .stat small { color:var(--muted); display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:1px; }
+  .stat b { display:block; margin-top:4px; font-size:1.15rem; }
+
+  /* sections */
+  section { margin-top:34px; }
+  h2 { font-size:1.15rem; margin:0 0 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; }
+  .tag { background:var(--inner); border:1px solid var(--border); border-radius:999px; padding:5px 13px; font-size:.85rem; color:var(--muted); }
+  .tag.primary { color:var(--text); border-color:var(--accent); background:rgba(91,140,255,.12); }
+
+  pre {
+    margin:0; background:var(--inner); border:1px solid var(--border); border-radius:10px;
+    padding:14px; font:.82rem/1.55 ui-monospace, Consolas, Menlo, monospace;
+    white-space:pre-wrap; overflow-wrap:anywhere; color:#cfd6e6;
+  }
+
+  /* history */
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .chip {
+    background:var(--inner); color:var(--muted); border:1px solid var(--border);
+    padding:6px 14px; border-radius:999px; cursor:pointer; font-size:.82rem; font-family:inherit;
+  }
+  .chip:hover { color:var(--text); }
+  .chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .timeline { display:flex; flex-direction:column; gap:10px; }
+  details.item { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  details.item summary {
+    list-style:none; cursor:pointer; display:flex; align-items:center; gap:14px;
+    padding:13px 16px; flex-wrap:wrap;
+  }
+  details.item summary::-webkit-details-marker { display:none; }
+  details.item summary:hover { background:rgba(255,255,255,.025); }
+  .when { font-weight:600; }
+  .small { color:var(--muted); font-size:.82rem; }
+  .grow { flex:1; min-width:120px; }
+  .chev { color:var(--muted); transition:transform .2s; }
+  details[open] .chev { transform:rotate(90deg); }
+  .body { padding:0 16px 16px; }
+  .empty { color:var(--muted); text-align:center; padding:26px; }
+
+  button.primary {
+    background:var(--accent); color:#fff; border:0; padding:9px 16px; border-radius:9px;
+    cursor:pointer; font-weight:600; font-family:inherit; font-size:.85rem;
+  }
+  button.primary:hover { filter:brightness(1.1); }
+  a.link { color:var(--accent); text-decoration:none; }
+  a.link:hover { text-decoration:underline; }
+
+  footer { margin-top:44px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:.82rem; display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:space-between; }
+
+  @media (max-width:640px) {
+    .hero { grid-template-columns:1fr; padding:22px; text-align:left; }
+    .status-box { text-align:left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav>
+    <div class="brand"><div class="logo">🎬</div> Star Cineplex Monitor</div>
+    <div class="live"><span class="dot"></span><span>Auto-refreshing</span></div>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Now tracking</p>
+      <h1>Avengers: Doomsday</h1>
+      <p class="sub">Ticket availability across Star Cineplex Bangladesh, checked every 30 minutes with email alerts.</p>
+    </div>
+    <div class="status-box">
+      <span id="pill" class="pill s-none">Loading…</span>
+      <div id="ago" class="ago">&nbsp;</div>
+      <div id="msg" class="msg">&nbsp;</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="stat"><small>Last check</small><b id="last">—</b></div>
+    <div class="stat"><small>Primary branch</small><b>Bashundhara City</b></div>
+    <div class="stat"><small>Branches watched</small><b>9</b></div>
+    <div class="stat"><small>Checks recorded</small><b id="total">—</b></div>
+  </div>
+
+  <section>
+    <h2>Branches</h2>
+    <div class="panel">
+      <div class="tags">
+        <span class="tag primary">Bashundhara City · Primary</span>
+        <span class="tag">Bangladesh Military Museum</span>
+        <span class="tag">Centrepoint</span>
+        <span class="tag">Finlay Square</span>
+        <span class="tag">Shimanto Shambhar</span>
+        <span class="tag">Shimanto Tower</span>
+        <span class="tag">SKS Tower</span>
+        <span class="tag">Sony Square</span>
+        <span class="tag">Bali Arcade</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Latest check output</h2>
+    <pre id="result">Loading…</pre>
+  </section>
+
+  <section>
+    <h2>
+      <span>Monitoring history</span>
+      <button class="primary" onclick="load()">Refresh</button>
+    </h2>
+    <div class="toolbar" id="filters"></div>
+    <div class="timeline" id="history"><div class="empty">Loading history…</div></div>
+  </section>
+
+  <footer>
+    <span>Alerts are automated, so always confirm on the official booking page.</span>
+    <span><a class="link" href="https://github.com/AstralArifuL/star-cineplex-monitor-2">View source on GitHub</a></span>
+  </footer>
+</div>
+
+<script>
+const STATUS_CLASS = {
+  BOOKING_OPEN: "s-open",
+  BOOKING_CLOSED: "s-closed",
+  ERROR: "s-bad",
+  BLOCKED: "s-bad",
+  NO_CONFIRMED_BOOKING: "s-none",
+  NO_CONFIRMED_SHOWTIMES: "s-none",
+  UNKNOWN: "s-none"
+};
+const STATUS_LABEL = {
+  BOOKING_OPEN: "Booking open",
+  BOOKING_CLOSED: "Booking closed",
+  ERROR: "Error",
+  BLOCKED: "Blocked",
+  NO_CONFIRMED_BOOKING: "Not confirmed",
+  NO_CONFIRMED_SHOWTIMES: "No showtimes",
+  UNKNOWN: "Unknown"
+};
+
+let allHistory = [];
+let activeFilter = "ALL";
+
+function label(s) { return STATUS_LABEL[s] || s; }
+function cls(s) { return STATUS_CLASS[s] || "s-none"; }
+
+// "2026-12-12 07:53:00 AM" (Asia/Dhaka, UTC+6) -> Date
+function parseTime(str) {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{1,2}):(\d{2}):(\d{2}) (AM|PM)$/i.exec(str || "");
+  if (!m) return null;
+  let h = parseInt(m[4], 10) % 12;
+  if (m[7].toUpperCase() === "PM") h += 12;
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], h - 6, +m[5], +m[6]));
+}
+
+function timeAgo(date) {
+  if (!date) return "";
+  const s = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (s < 60) return "just now";
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + " min ago";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + " hr ago";
+  const d = Math.floor(h / 24);
+  return d + (d === 1 ? " day ago" : " days ago");
+}
+
+function getMessage(output) {
+  const line = (output || "").split("\n").find(l => l.startsWith("Message:"));
+  if (line) return line.replace("Message:", "").trim();
+  const err = (output || "").split("\n").find(l => l.startsWith("Status: ERROR"));
+  return err ? "The check failed." : "";
+}
+
+function renderLatest() {
+  const pill = document.getElementById("pill");
+  if (!allHistory.length) {
+    pill.className = "pill s-none";
+    pill.textContent = "No data yet";
+    document.getElementById("result").textContent = "No monitoring history yet.";
+    return;
+  }
+  const latest = allHistory[0];
+  pill.className = "pill " + cls(latest.status);
+  pill.textContent = label(latest.status);
+  document.getElementById("ago").textContent = timeAgo(parseTime(latest.time));
+  document.getElementById("msg").textContent = getMessage(latest.output);
+  document.getElementById("last").textContent = latest.time;
+  document.getElementById("total").textContent = allHistory.length;
+  document.getElementById("result").textContent = latest.output;
+}
+
+function renderFilters() {
+  const box = document.getElementById("filters");
+  box.replaceChildren();
+  const statuses = ["ALL", ...new Set(allHistory.map(h => h.status))];
+  statuses.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "chip" + (s === activeFilter ? " active" : "");
+    b.textContent = s === "ALL" ? "All" : label(s);
+    b.onclick = () => { activeFilter = s; renderFilters(); renderHistory(); };
+    box.appendChild(b);
+  });
+}
+
+function renderHistory() {
+  const box = document.getElementById("history");
+  box.replaceChildren();
+  const items = allHistory.filter(h => activeFilter === "ALL" || h.status === activeFilter);
+  if (!items.length) {
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = "No records to show.";
+    box.appendChild(e);
+    return;
+  }
+  items.forEach(item => {
+    const d = document.createElement("details");
+    d.className = "item";
+
+    const sum = document.createElement("summary");
+    const pill = document.createElement("span");
+    pill.className = "pill " + cls(item.status);
+    pill.textContent = label(item.status);
+    const when = document.createElement("span");
+    when.className = "when";
+    when.textContent = item.time;
+    const msg = document.createElement("span");
+    msg.className = "small grow";
+    msg.textContent = getMessage(item.output);
+    const ago = document.createElement("span");
+    ago.className = "small";
+    ago.textContent = timeAgo(parseTime(item.time));
+    const chev = document.createElement("span");
+    chev.className = "chev";
+    chev.textContent = "›";
+    sum.append(pill, when, msg, ago, chev);
+
+    const body = document.createElement("div");
+    body.className = "body";
+    const pre = document.createElement("pre");
+    pre.textContent = item.output;
+    body.appendChild(pre);
+
+    d.append(sum, body);
+    box.appendChild(d);
+  });
+}
+
+async function load() {
+  try {
+    const res = await fetch("monitor_history.json?t=" + Date.now());
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    allHistory = await res.json();
+    renderLatest();
+    renderFilters();
+    renderHistory();
+  } catch (e) {
+    document.getElementById("pill").className = "pill s-bad";
+    document.getElementById("pill").textContent = "Load failed";
+    document.getElementById("result").textContent = "Could not load monitor_history.json: " + e;
+    document.getElementById("history").replaceChildren();
+  }
+}
+
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>

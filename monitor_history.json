@@ -1,5 +1,15 @@
 [
   {
+    "time": "2026-12-12 07:53:00 AM",
+    "status": "BOOKING_CLOSED",
+    "output": "Status: BOOKING_CLOSED\nMessage: Movie page indicates booking is not open.\n[]\n2026-12-12 07:52:54,520 INFO Checking Avengers: Doomsday\n"
+  },
+  {
+    "time": "2026-12-12 07:52:21 AM",
+    "status": "BOOKING_CLOSED",
+    "output": "Status: BOOKING_CLOSED\nMessage: Movie page indicates booking is not open.\n[]\n2026-12-12 07:52:15,962 INFO Checking Avengers: Doomsday\n"
+  },
+  {
     "time": "2026-12-12 06:26:59 AM",
     "status": "BOOKING_CLOSED",
     "output": "Status: BOOKING_CLOSED\nMessage: Movie page indicates booking is not open.\n[]\n2026-12-12 06:26:54,105 INFO Checking Avengers: Doomsday\n"
