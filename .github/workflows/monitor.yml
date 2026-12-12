@@ -41,10 +41,11 @@ jobs:
           SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
           RECEIVER_EMAILS: ${{ secrets.RECEIVER_EMAILS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          
         run: |
-          echo "=== COMMIT ==="
-          git rev-parse --short HEAD
-          echo "=== MONITOR FILE CHECK ==="
-          grep -nE 'def blocked_result|just a moment' monitor_once.py
-          echo "=== RUN MONITOR ==="
-          python monitor_once.py
+           echo "=== COMMIT ==="
+           git rev-parse --short HEAD
+           echo "=== MONITOR FILE CHECK ==="
+           grep -nE 'def blocked_result|just a moment' monitor_once.py
+           echo "=== RUN MONITOR ==="
+           python monitor_once.py
