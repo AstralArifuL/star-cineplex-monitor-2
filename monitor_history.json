@@ -1,0 +1,7 @@
+[
+  {
+    "time": "2026-12-12 06:26:59 AM",
+    "status": "BOOKING_CLOSED",
+    "output": "Status: BOOKING_CLOSED\nMessage: Movie page indicates booking is not open.\n[]\n2026-12-12 06:26:54,105 INFO Checking Avengers: Doomsday\n"
+  }
+]
