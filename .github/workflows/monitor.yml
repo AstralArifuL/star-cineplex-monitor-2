@@ -1,6 +1,5 @@
 
 name: Star Cineplex Cloud Monitor
-
 on:
   schedule:
     - cron: "*/30 * * * *"
